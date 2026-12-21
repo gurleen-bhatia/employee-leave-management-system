@@ -1,0 +1,72 @@
+/*
+ * Design tokens (SDLC-122). Every screen uses these variables rather than literal values.
+ *
+ * Colour contrast, WCAG 2.1 AA (4.5:1 for text, 3:1 for focus rings and control borders).
+ * Ratios were worked out by hand from the WCAG relative-luminance formula and rounded down;
+ * re-check them with a contrast tool when a colour changes.
+ *
+ *   --color-text          on surface 14.7:1, on background 14.0:1
+ *   --color-text-muted    on surface 7.5:1,  on background 7.2:1
+ *   --color-primary       on surface 6.7:1,  on background 6.4:1; --color-on-primary on it 6.7:1
+ *   --color-focus         on surface 6.7:1,  on background 6.4:1 (non-text, needs 3:1)
+ *   --color-border-strong on surface 4.8:1 (non-text, needs 3:1)
+ *   --color-success-text  on --color-success-surface 6.8:1
+ *   --color-danger-text   on --color-danger-surface 7.6:1
+ *   --color-border        decorative dividers only; never the only boundary of a control
+ *
+ * Breakpoints, mobile first. Custom properties cannot be used inside media queries, so the
+ * values are written out in global.css:
+ *   sm  40rem (640px)   header on one row, health details in columns
+ *   lg  64rem (1024px)  wider page padding
+ */
+:root {
+  /* Colour: neutrals */
+  --color-surface: #ffffff;
+  --color-background: #f9fafb;
+  --color-text: #1f2937;
+  --color-text-muted: #4b5563;
+  --color-border: #e5e7eb;
+  --color-border-strong: #6b7280;
+
+  /* Colour: brand and interaction */
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-on-primary: #ffffff;
+  --color-focus: #1d4ed8;
+
+  /* Colour: status (always paired with a text label, never colour alone) */
+  --color-success-text: #166534;
+  --color-success-surface: #f0fdf4;
+  --color-danger-text: #991b1b;
+  --color-danger-surface: #fef2f2;
+
+  /* Typography */
+  --font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --line-height-base: 1.5;
+  --line-height-heading: 1.25;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shape and layout */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --content-max-width: 72rem;
+  --target-min-size: 44px;
+
+  /* Focus */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+}
