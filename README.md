@@ -11,7 +11,9 @@ A web application for requesting, approving and tracking employee leave.
 
 | Path | What |
 |---|---|
-| `pyproject.toml`, `alembic.ini`, `Dockerfile` | The Python backend project, at the root |
+| `pyproject.toml` | Backend tool configuration (ruff, mypy, pytest, coverage) |
+| `requirements.txt`, `requirements-dev.txt` | Pinned backend dependencies: runtime, then tests and tooling |
+| `alembic.ini`, `Dockerfile` | Migration configuration and the backend image |
 | `app/` | FastAPI application |
 | `migrations/` | Alembic migrations |
 | `tests/` | Backend tests |
@@ -26,7 +28,8 @@ profile chosen from root-level files. The frontend is verified by GitHub CI only
 Either:
 
 - Docker with Docker Compose v2 (recommended), or
-- Python 3.12, Node 20 and PostgreSQL 16, to run each part without Docker.
+- Python 3.11 or later (the image uses 3.12), Node 20 and PostgreSQL 16, to run each part
+  without Docker.
 
 ## Start
 
@@ -54,7 +57,7 @@ Backend, from the repository root:
 
 ```bash
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+pip install -r requirements.txt -r requirements-dev.txt
 export DATABASE_URL=postgresql+psycopg://leave:leave@localhost:5432/leave
 alembic upgrade head
 uvicorn --factory app.main:create_app --reload --port 8000
@@ -71,7 +74,8 @@ migration test against PostgreSQL, as CI does.
 ```bash
 ruff check . && ruff format --check .
 mypy
-pytest            # fails if coverage of app/ is under 80%
+coverage run -m pytest
+coverage report   # fails if coverage of app/ is under 80%
 ```
 
 Frontend:
@@ -94,13 +98,18 @@ alembic revision --autogenerate -m "describe it"  # new migration from model cha
 alembic downgrade -1                              # undo the last migration
 ```
 
+## Dependencies
+
+Backend dependencies are pinned in `requirements.txt` and `requirements-dev.txt`. When you add or
+upgrade one, change the pin there and the matching entry in `pyproject.toml`.
+
 ## CI and deployment
 
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`:
 
 | Job | Checks |
 |---|---|
-| `backend` | ruff lint and format, mypy --strict, pytest with an 80% coverage gate (including the migration test on PostgreSQL 16), pip-audit |
+| `backend` | ruff lint and format, mypy --strict, `coverage run -m pytest` and `coverage report` (80% gate, including the migration test on PostgreSQL 16), pip-audit |
 | `frontend` | ESLint, TypeScript type check, Vitest with an 80% coverage gate, npm audit (high and above) |
 | `secrets` | gitleaks over the full history; the failure names the offending file |
 | `env-files` | fails, naming the file, if any `.env` or `.env.*` other than `.env.example` is tracked |

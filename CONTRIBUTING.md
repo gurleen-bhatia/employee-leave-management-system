@@ -9,10 +9,13 @@
 
 ## Repository layout
 
-The Python backend project is at the repository root (`pyproject.toml`, `app/`, `migrations/`,
-`tests/`) because the SDLC platform's verifier uses a single stack profile chosen from root-level
-files. The frontend is in `frontend/` and is verified by GitHub CI only. Run backend commands
-from the root and frontend commands from `frontend/`.
+The Python backend project is at the repository root (`pyproject.toml`, `requirements*.txt`,
+`app/`, `migrations/`, `tests/`) because the SDLC platform's verifier uses a single stack profile
+chosen from root-level files. The frontend is in `frontend/` and is verified by GitHub CI only.
+Run backend commands from the root and frontend commands from `frontend/`.
+
+Backend code must run on Python 3.11 (the verifier's interpreter) as well as 3.12 (the image):
+do not use 3.12-only syntax such as `type` statements or class-level generic parameters.
 
 ## Commit messages
 
@@ -31,10 +34,11 @@ Types: `feat`, `fix`, `test`, `docs`, `refactor`, `ci`, `build`, `chore`.
 
 | Check | Run locally |
 |---|---|
+| Install backend dependencies | `pip install -r requirements.txt -r requirements-dev.txt` |
 | Backend lint and format | `ruff check . && ruff format --check .` |
 | Backend types | `mypy` |
-| Backend tests, 80% coverage | `pytest` |
-| Backend dependency audit | `pip-audit --skip-editable` |
+| Backend tests, 80% coverage | `coverage run -m pytest && coverage report` |
+| Backend dependency audit | `pip install pip-audit && pip-audit -r requirements.txt` |
 | Frontend lint, types | `cd frontend && npm run lint && npm run typecheck` |
 | Frontend tests, 80% coverage | `cd frontend && npm run test:coverage` |
 | Frontend dependency audit | `cd frontend && npm audit --audit-level=high` |
@@ -45,6 +49,8 @@ Types: `feat`, `fix`, `test`, `docs`, `refactor`, `ci`, `build`, `chore`.
 
 - Every behaviour change comes with tests.
 - Every schema change comes with an Alembic migration in `migrations/versions/`.
+- Every new backend dependency is pinned in `requirements.txt` or `requirements-dev.txt` and
+  mirrored in `pyproject.toml`.
 - Never commit secrets or a `.env` file. Put new settings in `.env.example` with placeholder
   values, and real values in the CI or hosting secret store.
 - Record significant technical decisions as an ADR in `docs/adr/`.
