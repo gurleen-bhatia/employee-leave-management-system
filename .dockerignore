@@ -1,0 +1,18 @@
+# Backend image context is the repository root; keep it to the Python project.
+.git/
+.github/
+frontend/
+node_modules/
+**/node_modules/
+docs/
+tests/
+.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+.env.*

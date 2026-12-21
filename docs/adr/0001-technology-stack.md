@@ -25,17 +25,29 @@ secret scanning on every pull request, and WCAG 2.1 AA colour contrast in the de
 | CI | GitHub Actions: lint, type check, tests with an 80% coverage gate, pip-audit / npm audit, gitleaks |
 | Environments | Docker Compose for local development and for the dev host; images in GitHub Container Registry, tagged with the commit SHA |
 
-Module layout:
-
-```text
-backend/    FastAPI app (app/api, app/core, app/db), alembic/ migrations, tests/
-frontend/   Vite React TypeScript app
-docs/adr/   architecture decision records
-.github/    CI and deployment workflows
-```
-
 The backend applies pending migrations (`alembic upgrade head`) in its container entrypoint, so
 every environment migrates the same way before serving traffic.
+
+## Repository layout
+
+```text
+pyproject.toml, alembic.ini, Dockerfile   the Python backend project, at the root
+app/          FastAPI application (api/, core/, db/)
+migrations/   Alembic migrations
+tests/        backend tests
+scripts/      container entrypoint
+frontend/     Vite React TypeScript app, with its own package.json and Dockerfile
+docs/adr/     architecture decision records
+.github/      CI and deployment workflows
+```
+
+The Python project sits at the repository root, not in a `backend/` folder, because the SDLC
+platform's verifier chooses a single stack profile from the files at the root. With
+`pyproject.toml` at the root it verifies the backend: lint, types, tests and coverage. The
+frontend lives in `frontend/` and is verified by GitHub CI only.
+
+The Alembic folder is named `migrations/`, not `alembic/`, so that it never shadows the
+installed `alembic` package when tools run from the root.
 
 ## Consequences
 
@@ -46,14 +58,15 @@ every environment migrates the same way before serving traffic.
 - Alembic migrations are the only way the schema changes; every model change needs a migration.
 - Docker is the one prerequisite for running everything locally; running the tiers without Docker
   needs Python 3.12, Node 20 and PostgreSQL 16.
+- The backend and frontend are verified differently: the backend by both the platform verifier
+  and GitHub CI, the frontend by GitHub CI alone.
 - The dev environment is a single host running Docker Compose. It is not a production design;
   production hardening for the availability target (NFR-03) is out of scope for SDLC-122.
 
 ## Alternatives considered
 
-- **NestJS + React.** One language (TypeScript) across both tiers. Rejected in favour of FastAPI
-  for its smaller amount of framework boilerplate for a CRUD-and-workflow API and the developer's
-  preference.
-- **Spring Boot + React.** A mature enterprise stack with strong transaction support. Rejected as
-  heavier to build, start and test than this application needs, which works against the
-  15-minute CI target.
+- **NestJS + React.** One language (TypeScript) across both tiers. Not chosen: the developer
+  selected FastAPI + React.
+- **Spring Boot + React.** A mature enterprise stack with strong transaction support. Not chosen:
+  the developer selected FastAPI + React; it is also heavier to build, start and test, which works
+  against the 15-minute CI target.

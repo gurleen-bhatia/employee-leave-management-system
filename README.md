@@ -7,6 +7,20 @@ A web application for requesting, approving and tracking employee leave.
 - Technology stack: [ADR 0001](docs/adr/0001-technology-stack.md) (FastAPI + PostgreSQL 16,
   React + TypeScript + Vite, GitHub Actions, Docker Compose).
 
+## Repository layout
+
+| Path | What |
+|---|---|
+| `pyproject.toml`, `alembic.ini`, `Dockerfile` | The Python backend project, at the root |
+| `app/` | FastAPI application |
+| `migrations/` | Alembic migrations |
+| `tests/` | Backend tests |
+| `frontend/` | React + TypeScript + Vite app |
+| `docs/adr/` | Architecture decision records |
+
+The Python project sits at the root because the SDLC platform's verifier uses a single stack
+profile chosen from root-level files. The frontend is verified by GitHub CI only.
+
 ## Prerequisites
 
 Either:
@@ -36,10 +50,9 @@ CI fails if one is tracked.
 
 ## Run without Docker
 
-Backend:
+Backend, from the repository root:
 
 ```bash
-cd backend
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 export DATABASE_URL=postgresql+psycopg://leave:leave@localhost:5432/leave
@@ -51,10 +64,11 @@ Frontend: see `frontend/README.md`.
 
 ## Tests
 
-Backend (needs a PostgreSQL database at `DATABASE_URL`):
+Backend, from the repository root. The tests use temporary SQLite databases, so no database
+server is needed; set `TEST_POSTGRES_URL` to an empty PostgreSQL database to also run the
+migration test against PostgreSQL, as CI does.
 
 ```bash
-cd backend
 ruff check . && ruff format --check .
 mypy
 pytest            # fails if coverage of app/ is under 80%
@@ -71,11 +85,10 @@ npm run test:coverage   # fails if coverage is under 80%
 
 ## Database migrations
 
-Migrations live in `backend/alembic/versions/`. The backend container runs
-`alembic upgrade head` before it starts, so `docker compose up` always migrates first.
+Migrations live in `migrations/versions/`. The backend container runs `alembic upgrade head`
+before it starts, so `docker compose up` always migrates first.
 
 ```bash
-cd backend
 alembic upgrade head                              # apply pending migrations
 alembic revision --autogenerate -m "describe it"  # new migration from model changes
 alembic downgrade -1                              # undo the last migration
@@ -87,7 +100,7 @@ alembic downgrade -1                              # undo the last migration
 
 | Job | Checks |
 |---|---|
-| `backend` | ruff lint and format, mypy --strict, pytest with an 80% coverage gate against PostgreSQL 16, pip-audit |
+| `backend` | ruff lint and format, mypy --strict, pytest with an 80% coverage gate (including the migration test on PostgreSQL 16), pip-audit |
 | `frontend` | ESLint, TypeScript type check, Vitest with an 80% coverage gate, npm audit (high and above) |
 | `secrets` | gitleaks over the full history; the failure names the offending file |
 | `env-files` | fails, naming the file, if any `.env` or `.env.*` other than `.env.example` is tracked |

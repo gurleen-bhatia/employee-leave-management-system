@@ -17,9 +17,6 @@ jobs:
     name: backend
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: backend
     services:
       postgres:
         image: postgres:16
@@ -35,15 +32,15 @@ jobs:
           --health-timeout 3s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql+psycopg://leave:leave@localhost:5432/leave_test
-      APP_ENV: test
+      # Also runs the migration test against PostgreSQL 16 (it is skipped without it).
+      TEST_POSTGRES_URL: postgresql+psycopg://leave:leave@localhost:5432/leave_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/pyproject.toml
+          cache-dependency-path: pyproject.toml
       - name: Install
         run: |
           python -m pip install --upgrade pip
@@ -57,7 +54,7 @@ jobs:
       - name: Tests with coverage (fails under 80%)
         run: pytest
       - name: Dependency audit
-        run: pip-audit
+        run: pip-audit --skip-editable
 
   frontend:
     name: frontend

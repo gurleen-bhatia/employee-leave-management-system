@@ -7,6 +7,13 @@
   `fix/SDLC-123-short-name`.
 - Open a pull request into `main`. It can merge once every CI check is green.
 
+## Repository layout
+
+The Python backend project is at the repository root (`pyproject.toml`, `app/`, `migrations/`,
+`tests/`) because the SDLC platform's verifier uses a single stack profile chosen from root-level
+files. The frontend is in `frontend/` and is verified by GitHub CI only. Run backend commands
+from the root and frontend commands from `frontend/`.
+
 ## Commit messages
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) with the Jira key as the scope:
@@ -24,10 +31,10 @@ Types: `feat`, `fix`, `test`, `docs`, `refactor`, `ci`, `build`, `chore`.
 
 | Check | Run locally |
 |---|---|
-| Backend lint and format | `cd backend && ruff check . && ruff format --check .` |
-| Backend types | `cd backend && mypy` |
-| Backend tests, 80% coverage | `cd backend && pytest` |
-| Backend dependency audit | `cd backend && pip-audit` |
+| Backend lint and format | `ruff check . && ruff format --check .` |
+| Backend types | `mypy` |
+| Backend tests, 80% coverage | `pytest` |
+| Backend dependency audit | `pip-audit --skip-editable` |
 | Frontend lint, types | `cd frontend && npm run lint && npm run typecheck` |
 | Frontend tests, 80% coverage | `cd frontend && npm run test:coverage` |
 | Frontend dependency audit | `cd frontend && npm audit --audit-level=high` |
@@ -37,7 +44,7 @@ Types: `feat`, `fix`, `test`, `docs`, `refactor`, `ci`, `build`, `chore`.
 ## Rules
 
 - Every behaviour change comes with tests.
-- Every schema change comes with an Alembic migration.
+- Every schema change comes with an Alembic migration in `migrations/versions/`.
 - Never commit secrets or a `.env` file. Put new settings in `.env.example` with placeholder
   values, and real values in the CI or hosting secret store.
 - Record significant technical decisions as an ADR in `docs/adr/`.

@@ -6,9 +6,10 @@ import sys
 from datetime import UTC, datetime
 from typing import Any
 
-_STANDARD_ATTRIBUTES = frozenset(
-    vars(logging.LogRecord("", logging.INFO, "", 0, "", None, None)).keys()
-) | {"message", "asctime", "color_message", "taskName"}
+HANDLER_NAME = "app-json-stdout"
+
+_RECORD_ATTRIBUTES = set(vars(logging.LogRecord("", logging.INFO, "", 0, "", None, None)))
+_STANDARD_ATTRIBUTES = frozenset(_RECORD_ATTRIBUTES | {"message", "asctime", "color_message"})
 
 
 class JsonFormatter(logging.Formatter):
@@ -33,13 +34,19 @@ class JsonFormatter(logging.Formatter):
 
 
 def configure_logging(level: str) -> None:
-    """Send every log record, including uvicorn's and alembic's, to stdout as JSON."""
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(JsonFormatter())
+    """Send every log record, including uvicorn's and alembic's, to stdout as JSON.
+
+    Calling it again replaces the handler it installed instead of adding another.
+    """
     root = logging.getLogger()
-    root.handlers[:] = [handler]
+    for existing in [h for h in root.handlers if h.get_name() == HANDLER_NAME]:
+        root.removeHandler(existing)
+    handler = logging.StreamHandler(sys.stdout)
+    handler.set_name(HANDLER_NAME)
+    handler.setFormatter(JsonFormatter())
+    root.addHandler(handler)
     root.setLevel(level.upper())
     for name in ("uvicorn", "uvicorn.error", "uvicorn.access", "alembic"):
         named = logging.getLogger(name)
-        named.handlers[:] = []
+        named.handlers.clear()
         named.propagate = True

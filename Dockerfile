@@ -1,3 +1,4 @@
+# Backend image. Build context: the repository root (see .dockerignore).
 FROM python:3.12-slim
 
 ARG BUILD_SHA=local
@@ -19,8 +20,8 @@ COPY app ./app
 RUN pip install .
 
 COPY alembic.ini ./
-COPY alembic ./alembic
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY migrations ./migrations
+COPY scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod 0755 /usr/local/bin/docker-entrypoint.sh
 
 USER app

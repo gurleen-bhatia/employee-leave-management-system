@@ -23,7 +23,8 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: .
+      dockerfile: Dockerfile
       args:
         BUILD_SHA: ${BUILD_SHA:-local}
     image: ${BACKEND_IMAGE:-leave-management-backend:local}
