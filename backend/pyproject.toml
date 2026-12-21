@@ -36,6 +36,11 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF"]
 
+[tool.ruff.lint.isort]
+# The local alembic/ directory holds migrations; the import is the installed package.
+known-first-party = ["app"]
+known-third-party = ["alembic"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
 
