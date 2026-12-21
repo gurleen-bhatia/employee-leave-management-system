@@ -1,8 +1,11 @@
 # Test and tooling dependencies, pinned. Install with:
 #   pip install -r requirements.txt -r requirements-dev.txt
 # Keep in step with [project.optional-dependencies].dev in pyproject.toml.
-pytest==8.3.4
-pytest-cov==6.0.0
+# pip and setuptools are pinned so the install upgrades the environment's own copies,
+# which the dependency scan also audits.
+pip==26.3.1
+setuptools==84.2.1
+pytest==9.2.0
 coverage==7.6.9
 httpx==0.27.2
 mypy==1.14.0
